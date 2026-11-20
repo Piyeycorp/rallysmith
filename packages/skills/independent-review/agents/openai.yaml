@@ -1,0 +1,6 @@
+interface:
+  display_name: "Independent Review"
+  short_description: "Review a candidate and report actionable findings"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#F26B1D"

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Team Coordination"
+  short_description: "Coordinate assignments, ownership and blockers"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#F26B1D"

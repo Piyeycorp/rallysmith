@@ -1,0 +1,6 @@
+interface:
+  display_name: "Start Team"
+  short_description: "Create a project team or join by invitation"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#F26B1D"

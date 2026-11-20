@@ -1,0 +1,254 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "contract_version",
+    "project_id",
+    "team_id",
+    "chats",
+    "all_created",
+    "team_ready",
+    "native_sidebar_nesting",
+    "binding_evidence"
+  ],
+  "properties": {
+    "ok": {
+      "const": true
+    },
+    "contract_version": {
+      "const": "0.4"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "team_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "all_created": {
+      "type": "boolean"
+    },
+    "team_ready": {
+      "const": false
+    },
+    "native_sidebar_nesting": {
+      "enum": [
+        "not_supported",
+        "not_assessed",
+        "verified"
+      ]
+    },
+    "binding_evidence": {
+      "enum": [
+        "owner_launcher_observation",
+        "owner_registration_or_launcher_observation"
+      ]
+    },
+    "chats": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/chat"
+      }
+    },
+    "chat_relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "member_id",
+        "creator_id",
+        "provider",
+        "creator_chat_id",
+        "member_chat_id",
+        "creator_desktop_id",
+        "member_desktop_id",
+        "native_parent_verified"
+      ],
+      "properties": {
+        "member_id": {
+          "$ref": "#/$defs/id"
+        },
+        "creator_id": {
+          "$ref": "#/$defs/id"
+        },
+        "provider": {
+          "enum": [
+            "codex",
+            "claude"
+          ]
+        },
+        "creator_chat_id": {
+          "$ref": "#/$defs/id"
+        },
+        "member_chat_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "creator_desktop_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "member_desktop_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "native_parent_verified": {
+          "type": "boolean"
+        }
+      }
+    },
+    "chat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant_id",
+        "binding_id",
+        "provider",
+        "display_name",
+        "manager_id",
+        "workspace",
+        "host_chat_id",
+        "state",
+        "note",
+        "observed_at",
+        "session_kind",
+        "liveness"
+      ],
+      "properties": {
+        "participant_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "binding_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "provider": {
+          "enum": [
+            "codex",
+            "claude"
+          ]
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "manager_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "workspace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "host_chat_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "creating",
+            "created",
+            "failed",
+            "unknown"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "session_kind": {
+          "const": "independent_chat"
+        },
+        "liveness": {
+          "const": "not_assessed"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "created"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "host_chat_id": {
+                "$ref": "#/$defs/uuid"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

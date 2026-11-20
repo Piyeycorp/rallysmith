@@ -1,0 +1,129 @@
+name: Verify native runtime and installer
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Native verification (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      CARGO_TERM_COLOR: always
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Prepare Rust and Python test tools
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal --component rustfmt
+          rustup default 1.97.1
+          python -m pip install jsonschema==4.25.1
+      - name: Prepare Linux desktop build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev
+      - name: Use canonical macOS temporary directory
+        if: runner.os == 'macOS'
+        run: echo "TMPDIR=$(python -c 'import os,tempfile; print(os.path.realpath(tempfile.gettempdir()))')" >> "$GITHUB_ENV"
+      - name: Use a private Windows temporary directory
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $fixture = Join-Path $env:USERPROFILE ('rallysmith-ci-' + [guid]::NewGuid().ToString('N'))
+          [IO.Directory]::CreateDirectory($fixture) | Out-Null
+          $user = [Security.Principal.WindowsIdentity]::GetCurrent().User
+          $acl = [Security.AccessControl.DirectorySecurity]::new()
+          $acl.SetOwner($user)
+          $acl.SetAccessRuleProtection($true, $false)
+          foreach ($sid in @($user, [Security.Principal.SecurityIdentifier]::new('S-1-5-18'), [Security.Principal.SecurityIdentifier]::new('S-1-5-32-544'))) {
+            $acl.AddAccessRule([Security.AccessControl.FileSystemAccessRule]::new($sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'))
+          }
+          Set-Acl -LiteralPath $fixture -AclObject $acl
+          "TEMP=$fixture" >> $env:GITHUB_ENV
+          "TMP=$fixture" >> $env:GITHUB_ENV
+          "RALLYSMITH_CI_TEMP=$fixture" >> $env:GITHUB_ENV
+      - name: Check Rust formatting
+        run: |
+          npm run check:native
+          cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check
+      - name: Build and test dashboard resources
+        run: |
+          npm install --global pnpm@12.18.0
+          pnpm --dir apps/dashboard install --frozen-lockfile
+          npm run test:dashboard
+          npm run build:dashboard
+      - name: Test Rust runtime
+        run: |
+          npm run test:native
+          npm run test:desktop
+      - name: Build native executable
+        run: |
+          npm run build:native
+          npm run test:native -- --release
+          node packaging/build-native.mjs --offline > "$RUNNER_TEMP/rallysmith-native-build.json"
+      - name: Run Python integration and contract suites
+        run: python -m unittest discover -s tests/integration -v
+      - name: Test npm installer and release packaging
+        run: npm test
+      - name: Test real installed npm package and native runtime
+        run: |
+          node packaging/build-release.mjs --native-build "$RUNNER_TEMP/rallysmith-native-build.json" --out "$RUNNER_TEMP/rallysmith-release" > "$RUNNER_TEMP/rallysmith-release.json"
+          node packages/npm-launcher/test/native-smoke.mjs --native-build "$RUNNER_TEMP/rallysmith-native-build.json" --release-dir "$RUNNER_TEMP/rallysmith-release"
+      - name: Retain npm release packages
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rallysmith-npm-${{ matrix.os }}
+          path: ${{ runner.temp }}/rallysmith-release/*.tgz
+          if-no-files-found: error
+          compression-level: 0
+      - name: Verify Windows x64 Claude Desktop review bundle checksum
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        shell: pwsh
+        run: |
+          $release = Get-Content -Raw -LiteralPath (Join-Path $env:RUNNER_TEMP 'rallysmith-release.json') | ConvertFrom-Json
+          $bundle = Get-Item -LiteralPath $release.claudeReviewBundle -ErrorAction Stop
+          $sha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $bundle.FullName).Hash.ToLowerInvariant()
+          if ($sha256 -cne $release.claudeReviewSha256) { throw 'Claude Desktop review bundle digest mismatch' }
+          "$sha256  $($bundle.Name)" | Set-Content -LiteralPath "$($bundle.FullName).sha256" -Encoding ascii
+      - name: Retain Windows x64 Claude Desktop review package
+        if: runner.os == 'Windows' && runner.arch == 'X64'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: rallysmith-claude-review-win32-x64
+          path: |
+            ${{ runner.temp }}/rallysmith-release/*.mcpb
+            ${{ runner.temp }}/rallysmith-release/*.mcpb.sha256
+          if-no-files-found: error
+          compression-level: 0
+      - name: Remove private Windows temporary directory
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if ($env:RALLYSMITH_CI_TEMP) {
+            $fixture = [IO.Path]::GetFullPath($env:RALLYSMITH_CI_TEMP)
+            $parent = [IO.Path]::GetFullPath($env:USERPROFILE).TrimEnd('\') + '\'
+            if (-not $fixture.StartsWith($parent, [StringComparison]::OrdinalIgnoreCase) -or [IO.Path]::GetFileName($fixture) -notmatch '^rallysmith-ci-[0-9a-f]{32}$') { throw 'Invalid fixture cleanup path' }
+            Remove-Item -LiteralPath $fixture -Recurse -Force
+          }

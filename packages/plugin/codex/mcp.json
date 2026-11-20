@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rallysmith": {
+      "command": "npx",
+      "args": ["-y", "rallysmith@0.1.8", "codex"]
+    }
+  }
+}

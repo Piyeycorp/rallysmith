@@ -1,0 +1,2 @@
+/packaging/notices/MCP-SDK-LICENSE -text
+/packaging/notices/RUST-1.97.1-COPYRIGHT-library.html -text -diff

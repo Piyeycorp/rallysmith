@@ -1,0 +1,15 @@
+{
+  "productName": "Rallysmith",
+  "identifier": "com.piyeycorp.rallysmith",
+  "app": {
+    "windows": [],
+    "security": { "capabilities": [] }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "../../../assets/brand/rallysmith-icon.png",
+      "../../../assets/brand/rallysmith-icon.ico"
+    ]
+  }
+}

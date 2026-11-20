@@ -1,0 +1,11 @@
+[package]
+name = "rallysmith-desktop"
+version = "0.1.8"
+edition = "2024"
+license = "Apache-2.0"
+
+[build-dependencies]
+tauri-build = "=2.6.3"
+
+[dependencies]
+tauri = { version = "=2.11.5", default-features = false, features = ["custom-protocol", "wry", "x11"] }

@@ -1,0 +1,17 @@
+independent-review/SKILL.md
+independent-review/agents/openai.yaml
+independent-review/assets/icon.svg
+scoped-delegation/SKILL.md
+scoped-delegation/agents/openai.yaml
+scoped-delegation/assets/icon.svg
+start-team/SKILL.md
+start-team/agents/openai.yaml
+start-team/assets/icon.svg
+start-team/references/board-and-messaging.md
+start-team/references/cli-workflow.md
+submission-handoff/SKILL.md
+submission-handoff/agents/openai.yaml
+submission-handoff/assets/icon.svg
+team-coordination/SKILL.md
+team-coordination/agents/openai.yaml
+team-coordination/assets/icon.svg

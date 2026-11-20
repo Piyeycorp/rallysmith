@@ -1,0 +1,8 @@
+{
+  "approval_id": "51c6808b-a2fa-49ad-aad0-6935cbd1b905",
+  "publisher": "ALICE_ID",
+  "expected_revision": null,
+  "content": "Review the exact candidate. Respect host and repository policy.",
+  "owner_decision_ref": "b44dd1aa-ff9f-426f-afa9-3e5ca31357dd",
+  "expires_at": 4102444800
+}

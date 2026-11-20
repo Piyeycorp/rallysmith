@@ -1,0 +1,1119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "message",
+            "artifact"
+          ]
+        },
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "candidate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "artifact"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "candidate",
+              "content_sha256"
+            ]
+          }
+        }
+      ]
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "project_id",
+        "team_id",
+        "task_id",
+        "revision",
+        "title",
+        "goal",
+        "owner",
+        "scope",
+        "acceptance_criteria",
+        "status",
+        "blocker",
+        "candidate",
+        "evidence",
+        "verification",
+        "reported_by",
+        "updated_at"
+      ],
+      "properties": {
+        "contract_version": {
+          "enum": [
+            "0.6",
+            "0.8"
+          ]
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "team_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "task_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 1024
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "acceptance_criteria": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "minItems": 1
+        },
+        "status": {
+          "enum": [
+            "backlog",
+            "todo",
+            "in_progress",
+            "in_review",
+            "done",
+            "deferred"
+          ]
+        },
+        "blocker": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "verification": {
+          "const": "reported_not_independently_verified"
+        },
+        "reported_by": {
+          "$ref": "#/$defs/id"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "hidden_evidence_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "reported_via": {
+          "const": "owner_workspace"
+        }
+      }
+    },
+    "roster_member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant_id",
+        "display_name",
+        "provider",
+        "role",
+        "required",
+        "binding_generation",
+        "host_chat_id",
+        "chat_state",
+        "observed_at",
+        "note"
+      ],
+      "properties": {
+        "participant_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "enum": [
+                "codex",
+                "claude"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "binding_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "host_chat_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chat_state": {
+          "enum": [
+            "not_created",
+            "creating",
+            "created",
+            "failed",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "actor",
+        "state",
+        "at",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "task_report",
+            "chat_observation",
+            "rules_adoption",
+            "onboarding_observation",
+            "review_message",
+            "message_stored",
+            "message_receipt",
+            "message_ack",
+            "assignment_question",
+            "owner_action"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "actor": {
+          "$ref": "#/$defs/id"
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "task_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "recipient": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_id",
+        "sender",
+        "recipient",
+        "kind",
+        "state",
+        "stored_at",
+        "receipt_at",
+        "acknowledged_at"
+      ],
+      "properties": {
+        "message_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "sender": {
+          "$ref": "#/$defs/id"
+        },
+        "recipient": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "delegation",
+                "handoff",
+                "review",
+                "coordination"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "stored",
+            "received",
+            "acknowledged"
+          ]
+        },
+        "stored_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "receipt_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acknowledged_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "team_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "producer",
+        "recipient",
+        "candidate",
+        "content_sha256"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "producer": {
+          "$ref": "#/$defs/id"
+        },
+        "recipient": {
+          "$ref": "#/$defs/id"
+        },
+        "candidate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      }
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant_id",
+        "required",
+        "binding_generation",
+        "credential_generation",
+        "binding_id",
+        "host_chat_id",
+        "rules_state",
+        "state"
+      ],
+      "properties": {
+        "participant_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "binding_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "credential_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host_chat_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rules_state": {
+          "enum": [
+            "adopted",
+            "awaiting_rules",
+            "rules_unpublished",
+            "blocked"
+          ]
+        },
+        "state": {
+          "enum": [
+            "ready",
+            "awaiting_chat",
+            "chat_unconfirmed",
+            "awaiting_rules",
+            "stale_binding",
+            "blocked"
+          ]
+        }
+      }
+    },
+    "team_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "project_id",
+        "team_id",
+        "roster_revision",
+        "active_revision",
+        "ready_for_assignment",
+        "scope",
+        "binding_evidence",
+        "liveness",
+        "members",
+        "observed_at"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.5"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "team_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "roster_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "active_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "ready_for_assignment": {
+          "type": "boolean"
+        },
+        "scope": {
+          "const": "observed_chats_and_bound_rules_adoption"
+        },
+        "binding_evidence": {
+          "enum": [
+            "owner_launcher_observation",
+            "owner_registration_or_launcher_observation"
+          ]
+        },
+        "liveness": {
+          "const": "not_assessed"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/member"
+          }
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "runtime_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "project_id",
+        "team_id",
+        "viewer",
+        "access",
+        "read_only",
+        "columns",
+        "freshness",
+        "team_status",
+        "roster",
+        "tasks",
+        "messages",
+        "artifacts",
+        "activity",
+        "limits",
+        "limitations"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.8"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "team_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "project_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "team_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "viewer": {
+          "$ref": "#/$defs/id"
+        },
+        "access": {
+          "enum": [
+            "manager",
+            "own_tasks_and_messages"
+          ]
+        },
+        "read_only": {
+          "const": true
+        },
+        "columns": {
+          "const": [
+            "backlog",
+            "todo",
+            "in_progress",
+            "in_review",
+            "done",
+            "deferred"
+          ]
+        },
+        "freshness": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "generated_at",
+            "source",
+            "liveness"
+          ],
+          "properties": {
+            "mode": {
+              "const": "snapshot"
+            },
+            "generated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": {
+              "const": "sqlite_read_transaction"
+            },
+            "liveness": {
+              "const": "not_assessed"
+            }
+          }
+        },
+        "team_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/team_status"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roster": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/roster_member"
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        },
+        "messages": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "activity": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/activity"
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tasks_truncated",
+            "activity_truncated",
+            "message_scan_limit_reached",
+            "artifact_scan_limit_reached"
+          ],
+          "properties": {
+            "tasks_truncated": {
+              "type": "boolean"
+            },
+            "activity_truncated": {
+              "type": "boolean"
+            },
+            "message_scan_limit_reached": {
+              "type": "boolean"
+            },
+            "artifact_scan_limit_reached": {
+              "type": "boolean"
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          }
+        }
+      }
+    },
+    "workspace_team": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "team_id",
+        "state"
+      ],
+      "properties": {
+        "team_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "team_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "state": {
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "view": {
+          "$ref": "#/$defs/runtime_view"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "available"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "view"
+            ],
+            "not": {
+              "required": [
+                "code"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "unavailable"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "code"
+            ],
+            "not": {
+              "required": [
+                "view"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "workspace_project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "state",
+        "teams",
+        "teams_truncated",
+        "messages"
+      ],
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "project_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "state": {
+          "enum": [
+            "available",
+            "unavailable"
+          ]
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "teams": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/workspace_team"
+          }
+        },
+        "teams_truncated": {
+          "type": "boolean"
+        },
+        "member_names": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "messages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/message"
+          }
+        }
+      }
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "kind",
+        "read_only",
+        "generated_at",
+        "projects",
+        "limits",
+        "limitations"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.8"
+        },
+        "kind": {
+          "const": "workspace"
+        },
+        "read_only": {
+          "type": "boolean"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "projects": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/workspace_project"
+          }
+        },
+        "archives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["project_id", "project_name", "team_id", "team_name"],
+            "properties": {
+              "project_id": { "type": "string", "format": "uuid" },
+              "project_name": { "type": "string" },
+              "team_id": { "type": ["string", "null"], "format": "uuid" },
+              "team_name": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "projects_truncated"
+          ],
+          "properties": {
+            "projects_truncated": {
+              "type": "boolean"
+            }
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "mode": {
+          "enum": [
+            "snapshot",
+            "served"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "served"
+              }
+            },
+            "required": [
+              "mode"
+            ]
+          },
+          "then": {
+            "properties": {
+              "read_only": {
+                "const": false
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "read_only": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "owner_change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project",
+        "team",
+        "task_id",
+        "expected_revision"
+      ],
+      "properties": {
+        "project": {
+          "$ref": "#/$defs/id"
+        },
+        "team": {
+          "$ref": "#/$defs/id"
+        },
+        "task_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "backlog",
+            "todo",
+            "in_progress",
+            "in_review",
+            "done",
+            "deferred"
+          ]
+        },
+        "owner": {
+          "$ref": "#/$defs/id"
+        },
+        "set_blocker": {
+          "type": "boolean"
+        },
+        "blocker": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notify": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

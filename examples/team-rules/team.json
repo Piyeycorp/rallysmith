@@ -1,0 +1,43 @@
+{
+  "team_name": "Demo Team",
+  "manager": "ALICE_ID",
+  "expected_roster_revision": null,
+  "members": [
+    {
+      "participant": "ALICE_ID",
+      "required": true,
+      "binding_generation": 1
+    },
+    {
+      "participant": "BOB_ID",
+      "required": true,
+      "binding_generation": 1
+    }
+  ],
+  "grants": [
+    {
+      "participant": "ALICE_ID",
+      "action": "publish"
+    },
+    {
+      "participant": "ALICE_ID",
+      "action": "read"
+    },
+    {
+      "participant": "ALICE_ID",
+      "action": "ack"
+    },
+    {
+      "participant": "ALICE_ID",
+      "action": "readiness"
+    },
+    {
+      "participant": "BOB_ID",
+      "action": "read"
+    },
+    {
+      "participant": "BOB_ID",
+      "action": "ack"
+    }
+  ]
+}

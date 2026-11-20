@@ -1,0 +1,4 @@
+# Start from the selected project folder.
+[mcp_servers.rallysmith_local]
+command = "rallysmith"
+args = ["codex"]

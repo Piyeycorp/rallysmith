@@ -1,0 +1,84 @@
+{
+  "confirmed_at": "2026-11-02T06:47:16.778Z",
+  "contract_version": "0.3",
+  "next_action": "create_independent_chats",
+  "proposal": {
+    "project_name": "Synthetic Project",
+    "team_name": "Synthetic Team",
+    "communications": {
+      "data_class": "synthetic",
+      "destination": "pilot-mailbox",
+      "operations": [
+        "send",
+        "read",
+        "receipt",
+        "ack",
+        "artifact_write",
+        "artifact_read"
+      ],
+      "peers": "selected_team_only"
+    },
+    "manager_participant_id": "22d806e3-1ba4-4c74-8834-c50bd6f2babd",
+    "members": [
+      {
+        "binding_generation": 1,
+        "display_name": "Team Manager",
+        "participant_id": "22d806e3-1ba4-4c74-8834-c50bd6f2babd",
+        "provider": "codex",
+        "requested_session_kind": "manager_chat",
+        "required": true,
+        "role": "manager"
+      },
+      {
+        "binding_generation": 1,
+        "display_name": "Developer",
+        "participant_id": "fda33978-3f48-47ab-8230-a07857ace127",
+        "provider": "codex",
+        "requested_session_kind": "new_independent_chat",
+        "required": true,
+        "role": "developer"
+      },
+      {
+        "binding_generation": 1,
+        "display_name": "Independent Reviewer",
+        "participant_id": "5874c037-bdea-468b-8b54-4d925deb58ae",
+        "provider": "claude",
+        "requested_session_kind": "new_independent_chat",
+        "required": true,
+        "role": "reviewer"
+      }
+    ],
+    "owner_decision_ref": "1eb52c6b-fe8c-4c74-a525-7674858f353b",
+    "preset_id": "small-team",
+    "project_id": "0ee6b2ee-a569-4375-9c59-30a3994ea6f8",
+    "rules_content_sha256": "a24394137d5efd9072a90f9f650ae86da7dda615b8c59e21cb57eeedfab10012",
+    "rules_permissions": {
+      "ack": [
+        "22d806e3-1ba4-4c74-8834-c50bd6f2babd",
+        "fda33978-3f48-47ab-8230-a07857ace127",
+        "5874c037-bdea-468b-8b54-4d925deb58ae"
+      ],
+      "publish": [
+        "22d806e3-1ba4-4c74-8834-c50bd6f2babd"
+      ],
+      "read": [
+        "22d806e3-1ba4-4c74-8834-c50bd6f2babd",
+        "fda33978-3f48-47ab-8230-a07857ace127",
+        "5874c037-bdea-468b-8b54-4d925deb58ae"
+      ],
+      "readiness": [
+        "22d806e3-1ba4-4c74-8834-c50bd6f2babd"
+      ]
+    },
+    "team_id": "9393f5e9-936e-4938-8e18-ffcc4221ab9c"
+  },
+  "proposal_sha256": "05ccb88a4d3a4cdb2f688582b88bf9b39e25ce33c6fef8583895c0fd5a69ca36",
+  "rules": {
+    "approval_ref": "setup-c0892958780d7c5cf3626883de99290f",
+    "content_sha256": "a24394137d5efd9072a90f9f650ae86da7dda615b8c59e21cb57eeedfab10012",
+    "revision": 1
+  },
+  "sessions_created": false,
+  "state": "rules_published",
+  "team_ready": false
+}

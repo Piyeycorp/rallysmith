@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100" role="img" aria-label="Rallysmith">
+  <!-- Rallysmith mark for 32 px and below: heavier stroke, three route dots, flat spark. -->
+  <defs>
+    <radialGradient id="rs-glow-s" cx="76" cy="24" r="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F26B1D" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#F26B1D" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#15181D"/>
+  <rect width="100" height="100" rx="22" fill="url(#rs-glow-s)"/>
+  <path d="M30 76V26h18a13 13 0 0 1 0 26H30M46 52l18 24" fill="none" stroke="#F4F5F7" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="68" cy="87" r="3.2" fill="#FFD3B0" opacity="0.6"/>
+  <circle cx="83" cy="77" r="3.4" fill="#FFB27A" opacity="0.8"/>
+  <circle cx="89" cy="60" r="3.6" fill="#F26B1D"/>
+  <path d="M75 14Q75 25 86 25Q75 25 75 36Q75 25 64 25Q75 25 75 14Z" fill="#F26B1D"/>
+</svg>

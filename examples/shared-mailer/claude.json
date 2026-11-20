@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rallysmith_pilot": {
+      "command": "rallysmith",
+      "args": [
+        "claude"
+      ]
+    }
+  }
+}

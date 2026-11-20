@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rallysmith.invalid/tests/schemas/cli-setup.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "state",
+    "proposal",
+    "proposal_sha256",
+    "rules",
+    "confirmed_at",
+    "sessions_created",
+    "team_ready",
+    "next_action"
+  ],
+  "properties": {
+    "contract_version": {
+      "const": "0.3"
+    },
+    "state": {
+      "const": "rules_published"
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id",
+        "project_name",
+        "team_name",
+        "team_id",
+        "preset_id",
+        "manager_participant_id",
+        "members",
+        "rules_content_sha256",
+        "owner_decision_ref",
+        "communications",
+        "rules_permissions"
+      ],
+      "properties": {
+        "project_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b\\u200e-\\u200f\\u202a-\\u202e\\u2060\\u2066-\\u2069\\ufeff]"
+          }
+        },
+        "team_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b\\u200e-\\u200f\\u202a-\\u202e\\u2060\\u2066-\\u2069\\ufeff]"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "team_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "preset_id": {
+          "enum": [
+            "software-team",
+            "small-team",
+            "review-team"
+          ]
+        },
+        "manager_participant_id": {
+          "type": "string",
+          "format": "uuid",
+          "minLength": 36,
+          "maxLength": 36,
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "participant_id",
+              "role",
+              "provider",
+              "display_name",
+              "required",
+              "requested_session_kind",
+              "binding_generation"
+            ],
+            "properties": {
+              "participant_id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "minLength": 36,
+                "maxLength": 36
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "not": {
+                  "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b\\u200e-\\u200f\\u202a-\\u202e\\u2060\\u2066-\\u2069\\ufeff]"
+                },
+                "pattern": "\\S"
+              },
+              "provider": {
+                "enum": [
+                  "codex",
+                  "claude"
+                ]
+              },
+              "display_name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "not": {
+                  "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u00ad\\u061c\\u200b\\u200e-\\u200f\\u202a-\\u202e\\u2060\\u2066-\\u2069\\ufeff]"
+                }
+              },
+              "required": {
+                "const": true
+              },
+              "requested_session_kind": {
+                "enum": [
+                  "manager_chat",
+                  "new_independent_chat"
+                ]
+              },
+              "binding_generation": {
+                "const": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "requested_session_kind": {
+                      "const": "manager_chat"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "role": {
+                      "const": "manager"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "rules_content_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "owner_decision_ref": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "communications": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "data_class",
+            "destination",
+            "peers",
+            "operations"
+          ],
+          "properties": {
+            "data_class": {
+              "enum": [
+                "project",
+                "synthetic"
+              ]
+            },
+            "destination": {
+              "const": "pilot-mailbox"
+            },
+            "peers": {
+              "const": "selected_team_only"
+            },
+            "operations": {
+              "const": [
+                "send",
+                "read",
+                "receipt",
+                "ack",
+                "artifact_write",
+                "artifact_read"
+              ]
+            }
+          }
+        },
+        "rules_permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "read",
+            "ack",
+            "publish",
+            "readiness"
+          ],
+          "properties": {
+            "read": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
+              }
+            },
+            "ack": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
+              }
+            },
+            "publish": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
+              }
+            },
+            "readiness": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "not": {
+                  "pattern": "[^A-Za-z0-9_-]"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "proposal_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "content_sha256",
+        "approval_ref"
+      ],
+      "properties": {
+        "revision": {
+          "const": 1
+        },
+        "content_sha256": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "approval_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "[^A-Za-z0-9_.-]"
+          }
+        }
+      }
+    },
+    "confirmed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sessions_created": {
+      "const": false
+    },
+    "team_ready": {
+      "const": false
+    },
+    "next_action": {
+      "const": "create_independent_chats"
+    }
+  }
+}

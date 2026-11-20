@@ -1,0 +1,27 @@
+{
+  "contract_version": "0.2",
+  "project_id": "f596d889-70ea-4e06-b1a7-94956e1ac811",
+  "team_id": "9393f5e9-936e-4938-8e18-ffcc4221ab9c",
+  "scope": "rules_adoption",
+  "rules_ready": false,
+  "active_revision": 1,
+  "host_sessions": "not_assessed",
+  "binding_evidence": "owner_configured_epoch",
+  "members": [
+    {
+      "participant_agent_id": "3d504f11-553d-4fa6-a55a-a95e9e5b6eb5",
+      "required": true,
+      "binding_generation": 1,
+      "credential_generation": 1,
+      "state": "awaiting_rules"
+    },
+    {
+      "participant_agent_id": "0b5edd3e-53c4-4bdf-9169-3260e8983607",
+      "required": true,
+      "binding_generation": 1,
+      "credential_generation": 1,
+      "state": "adopted"
+    }
+  ],
+  "observed_at": "2026-11-02T06:01:01Z"
+}

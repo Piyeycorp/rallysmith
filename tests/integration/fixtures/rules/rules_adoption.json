@@ -1,0 +1,11 @@
+{
+  "contract_version": "0.2",
+  "project_id": "f596d889-70ea-4e06-b1a7-94956e1ac811",
+  "team_id": "9393f5e9-936e-4938-8e18-ffcc4221ab9c",
+  "participant_agent_id": "0b5edd3e-53c4-4bdf-9169-3260e8983607",
+  "revision": 1,
+  "binding_generation": 1,
+  "credential_generation": 1,
+  "content_sha256": "c434ad997bfa4a0fc80ae821b1ffdebb44e2da18fee716bc13a446e45ff3dc1a",
+  "acknowledged_at": "2026-11-02T06:01:00Z"
+}

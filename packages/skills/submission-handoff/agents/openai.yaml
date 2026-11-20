@@ -1,0 +1,6 @@
+interface:
+  display_name: "Submission Handoff"
+  short_description: "Hand off a candidate with evidence and next steps"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#F26B1D"

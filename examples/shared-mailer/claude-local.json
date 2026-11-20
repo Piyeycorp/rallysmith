@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rallysmith_local": {
+      "command": "rallysmith",
+      "args": [
+        "claude"
+      ]
+    }
+  }
+}

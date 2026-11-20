@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "minLength": 36,
+      "maxLength": 36
+    },
+    "member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participant_id",
+        "required",
+        "binding_generation",
+        "credential_generation",
+        "binding_id",
+        "host_chat_id",
+        "rules_state",
+        "state"
+      ],
+      "properties": {
+        "participant_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "binding_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "credential_generation": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "binding_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host_chat_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/uuid"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rules_state": {
+          "enum": [
+            "adopted",
+            "awaiting_rules",
+            "rules_unpublished",
+            "blocked"
+          ]
+        },
+        "state": {
+          "enum": [
+            "ready",
+            "awaiting_chat",
+            "chat_unconfirmed",
+            "awaiting_rules",
+            "stale_binding",
+            "blocked"
+          ]
+        }
+      }
+    },
+    "team_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "project_id",
+        "team_id",
+        "roster_revision",
+        "active_revision",
+        "ready_for_assignment",
+        "scope",
+        "binding_evidence",
+        "liveness",
+        "members",
+        "observed_at"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.5"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "team_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "roster_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "active_revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "ready_for_assignment": {
+          "type": "boolean"
+        },
+        "scope": {
+          "const": "observed_chats_and_bound_rules_adoption"
+        },
+        "binding_evidence": {
+          "enum": [
+            "owner_launcher_observation",
+            "owner_registration_or_launcher_observation"
+          ]
+        },
+        "liveness": {
+          "const": "not_assessed"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/member"
+          }
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "assignment_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract_version",
+        "project_id",
+        "team_id",
+        "request_id",
+        "manager_id",
+        "manager_binding_id",
+        "rules_revision",
+        "roster_revision",
+        "state",
+        "prompt",
+        "created_at"
+      ],
+      "properties": {
+        "contract_version": {
+          "const": "0.5"
+        },
+        "project_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "team_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "request_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "manager_id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[48][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "manager_binding_id": {
+          "$ref": "#/$defs/uuid"
+        },
+        "rules_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "roster_revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "const": "prompt_prepared"
+        },
+        "prompt": {
+          "const": "What is your first assignment? Include the goal, owner, scope and acceptance criteria."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

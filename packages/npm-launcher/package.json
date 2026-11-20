@@ -1,0 +1,54 @@
+{
+  "name": "rallysmith",
+  "version": "0.1.8",
+  "description": "Launch the Rallysmith native local MCP server for Codex and Claude",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Piyeycorp/rallysmith.git"
+  },
+  "homepage": "https://github.com/Piyeycorp/rallysmith#readme",
+  "bugs": {
+    "url": "https://github.com/Piyeycorp/rallysmith/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "rallysmith": "cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "launcher.mjs",
+    "setup-stage.mjs",
+    "setup-wizard.mjs",
+    ".codex-plugin/plugin.json",
+    ".codex-plugin/mcp.json",
+    ".claude-plugin/plugin.json",
+    ".claude-plugin/mcp.json",
+    "assets/",
+    "skills/",
+    "LICENSE",
+    "README.md",
+    "docs/distribution.md",
+    "docs/usage.md",
+    "docs/host-support.md",
+    "docs/release-policy.md",
+    "docs/server.md",
+    "docs/dashboard.md",
+    "notices/THIRD-PARTY-NOTICES.md",
+    "notices/MCP-SDK-LICENSE",
+    "notices/RUST-1.97.1-COPYRIGHT-library.html",
+    "notices/preview-dependency-notices.zip",
+    "notices/preview-notice-inventory.tsv"
+  ],
+  "optionalDependencies": {
+    "@piyeycorp/rallysmith-win32-x64": "0.1.8",
+    "@piyeycorp/rallysmith-win32-arm64": "0.1.8",
+    "@piyeycorp/rallysmith-darwin-x64": "0.1.8",
+    "@piyeycorp/rallysmith-darwin-arm64": "0.1.8",
+    "@piyeycorp/rallysmith-linux-x64": "0.1.8",
+    "@piyeycorp/rallysmith-linux-arm64": "0.1.8"
+  }
+}

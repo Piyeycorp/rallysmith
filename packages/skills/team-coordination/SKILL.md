@@ -1,0 +1,14 @@
+---
+name: team-coordination
+description: Coordinate active assignments, ownership conflicts and blockers across a team.
+---
+
+Use current task states, claims, roster and reports to name owners and next actions; resolve overlapping or stale claims before further edits. Check actual availability and capabilities rather than assuming an idle participant can be woken. Keep updates bounded and escalate only decisions, conflicts or blockers that need the owner.
+
+Schedule, dispatch or message only within existing authorization and host capabilities. A standing grant can cover routine direct peer questions, review requests, corrections and QA handoffs; do not require a manager relay or repeat authorization when it already covers the action. Permission to communicate does not authorize the operation discussed. Follow up only for a meaningful change, correction, blocker, completion or urgent review; avoid acknowledgment-only messages and unchanged reports.
+
+Respect denials: do not change sender or transport, relay or repackage a rejected payload to evade one. Follow the applicable approval process and continue unaffected work. Distinguish a prepared action from an observed result, and storage, delivery, receipt, acknowledgment and execution. For uncertain sends, check `get_send_status` and `check_send_payload` before retrying with the same IDs and content. Recover the current chat's own binding with `get_my_identity`; an unknown, revoked or stale binding must not be replaced by claiming another chat's identity.
+
+A host Auto-review rejection is a denied action, not a pending approval. Report the observed reason and stop that send. Do not invent an approval queue or suggest `/approve` unless that control is verified for this host and version; a CLI control is not proof of Desktop support. Rallysmith cannot approve or override host review, and chat approval does not prove the host accepted a call. A Rallysmith `unauthorized` response instead means the call reached the server and failed its current authorization checks; inspect your own identity without changing grants. If a result is unavailable, report it as unknown, retain the IDs and use read-only status checks. Not-found does not exclude an in-flight commit, and a stored message is not receipt or acknowledgment. Recovery/retry is a separate mutating action requiring current authority; never use it to pursue a denied handoff.
+
+All Rallysmith entity and operation IDs must be canonical lowercase UUIDs. Use the normal MCP `generate_ids` tool to obtain random UUIDv4 values for new messages, artifacts, tasks and operation requests. Keep the returned IDs for unchanged retries. Use project, team and participant UUIDs returned by setup and identity tools. Names and titles remain separate display fields; never derive an ID from them.

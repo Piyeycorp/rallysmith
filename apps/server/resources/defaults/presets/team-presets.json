@@ -1,0 +1,34 @@
+{
+  "contract_version": "0.3",
+  "presets": [
+    {
+      "id": "software-team",
+      "title": "Software delivery manager",
+      "description": "Architecture, implementation, independent review and testing.",
+      "members": [
+        {"role": "architect", "provider": "codex", "display_name": "Architect"},
+        {"role": "developer", "provider": "codex", "display_name": "Developer"},
+        {"role": "reviewer", "provider": "claude", "display_name": "Independent Reviewer"},
+        {"role": "tester", "provider": "claude", "display_name": "Tester"}
+      ]
+    },
+    {
+      "id": "small-team",
+      "title": "Small change manager",
+      "description": "A developer and independent reviewer for a bounded change.",
+      "members": [
+        {"role": "developer", "provider": "codex", "display_name": "Developer"},
+        {"role": "reviewer", "provider": "claude", "display_name": "Independent Reviewer"}
+      ]
+    },
+    {
+      "id": "review-team",
+      "title": "Review and QA manager",
+      "description": "Independent review and testing of an existing candidate.",
+      "members": [
+        {"role": "reviewer", "provider": "claude", "display_name": "Independent Reviewer"},
+        {"role": "tester", "provider": "codex", "display_name": "Tester"}
+      ]
+    }
+  ]
+}

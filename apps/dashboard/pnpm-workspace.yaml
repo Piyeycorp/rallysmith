@@ -1,0 +1,9 @@
+# pnpm settings for the workspace app (a single package, not a monorepo).
+
+# Only resolve package versions that have been public for at least 3 days (in minutes).
+# Most compromised releases are caught and pulled within hours, so this short delay avoids
+# them without holding back normal updates for long.
+minimumReleaseAge: 4320
+
+# Dependencies may not run install scripts unless listed here. None currently need to.
+onlyBuiltDependencies: []

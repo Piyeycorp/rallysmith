@@ -1,0 +1,24 @@
+{
+  "name": "rallysmith",
+  "version": "0.1.8",
+  "description": "Coordinate independent Codex and Claude chats through a local mailbox.",
+  "author": { "name": "Piyeycorp", "url": "https://github.com/Piyeycorp" },
+  "homepage": "https://github.com/Piyeycorp/rallysmith#readme",
+  "repository": "https://github.com/Piyeycorp/rallysmith",
+  "license": "Apache-2.0",
+  "keywords": ["teams", "coordination", "codex", "claude", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-plugin/mcp.json",
+  "interface": {
+    "displayName": "Rallysmith",
+    "shortDescription": "Coordinate AI agent teams",
+    "developerName": "Piyeycorp",
+    "category": "Developer Tools",
+    "capabilities": ["MCP Tools", "Instructions"],
+    "brandColor": "#F26B1D",
+    "logo": "./assets/rallysmith-icon.png",
+    "composerIcon": "./assets/rallysmith-icon.svg",
+    "websiteURL": "https://github.com/Piyeycorp/rallysmith",
+    "defaultPrompt": ["Set up a Rallysmith team for this project."]
+  }
+}

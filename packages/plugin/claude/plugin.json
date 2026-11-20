@@ -1,0 +1,13 @@
+{
+  "name": "rallysmith",
+  "version": "0.1.8",
+  "description": "Coordinate independent Codex and Claude chats through a local mailbox.",
+  "author": { "name": "Piyeycorp", "url": "https://github.com/Piyeycorp" },
+  "homepage": "https://github.com/Piyeycorp/rallysmith#readme",
+  "repository": "https://github.com/Piyeycorp/rallysmith",
+  "license": "Apache-2.0",
+  "icon": "./assets/rallysmith-icon.png",
+  "keywords": ["teams", "coordination", "codex", "claude", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.claude-plugin/mcp.json"
+}

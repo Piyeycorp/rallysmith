@@ -1,0 +1,28 @@
+# Rust build output; keep Cargo.lock available for executable applications.
+**/target/
+/apps/desktop/src-tauri/gen/
+
+# Python validation artifacts.
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local secrets; example environment files can be shared.
+.env
+.env.*
+!.env.example
+
+# Disposable mailbox data and participant credential files never belong in source.
+*.sqlite
+*.sqlite-*
+*.token
+*.next-token
+
+# Operating system metadata.
+.DS_Store
+Thumbs.db
+
+# Generated distributable artifacts and local npm workspaces.
+/dist/
+/*.tgz
+**/node_modules/

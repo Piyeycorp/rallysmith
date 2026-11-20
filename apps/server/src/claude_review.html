@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review your team</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; padding: 16px; box-sizing: border-box; font: 14px system-ui, sans-serif;
+    height: clamp(280px, 100dvh, 560px); display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; overflow: hidden; }
+  h1 { margin: 0 0 8px; font-size: 18px; }
+  p { margin: 0 0 12px; }
+  pre { margin: 0; min-height: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+  footer { min-width: 0; }
+  footer p { margin-bottom: 0; }
+  textarea { display: block; box-sizing: border-box; width: 100%; margin: 8px 0; font: inherit; }
+  button { margin: 0 8px 8px 0; padding: 7px 12px; font: inherit; }
+</style>
+<h1 id="review-title">Review your team</h1>
+<pre id="proposal" tabindex="0" aria-label="Proposal details"></pre>
+<footer id="review-actions">
+<button id="approve" type="button" disabled>Approve proposal</button>
+<button id="revise" type="button" disabled>Request changes</button>
+<form id="changes-form" hidden><label for="changes">What would you like to change?</label><textarea id="changes" required maxlength="2000"></textarea><button type="submit">Submit changes</button></form>
+<p id="status" role="status">Waiting for the review from Claude Desktop…</p>
+</footer>
+<script>
+(() => {
+  const parentWindow = window.parent;
+  const approve = document.getElementById("approve");
+  const revise = document.getElementById("revise");
+  const proposal = document.getElementById("proposal");
+  const form = document.getElementById("changes-form");
+  const changes = document.getElementById("changes");
+  const status = document.getElementById("status");
+  const requests = new Map();
+  let nextId = 0;
+  let review;
+  let receivedReview = false;
+
+  function send(message) {
+    parentWindow.postMessage({ jsonrpc: "2.0", ...message }, "*");
+  }
+
+  function request(method, params) {
+    const id = ++nextId;
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        requests.delete(id);
+        reject(new Error("Host response timed out"));
+      }, 12000);
+      requests.set(id, { resolve, reject, timeout });
+      send({ id, method, params });
+    });
+  }
+
+  window.addEventListener("message", event => {
+    if (event.source !== parentWindow || event.data?.jsonrpc !== "2.0") return;
+    const message = event.data;
+    const pending = requests.get(message.id);
+    if (pending) {
+      requests.delete(message.id);
+      clearTimeout(pending.timeout);
+      if (message.error) {
+        const code = Number.isInteger(message.error.code) ? message.error.code : null;
+        pending.reject(new Error(code === null ? "host_rejected" : `host_rejected:${code}`));
+      }
+      else pending.resolve(message.result);
+      return;
+    }
+    if (message.method === "ui/notifications/tool-result" && !receivedReview) {
+      receivedReview = true;
+      const value = message.params?._meta?.rallysmithReview;
+      if (typeof value?.message !== "string" ||
+          typeof value.review_id !== "string" ||
+          typeof value.proof !== "string" || !/^[0-9a-f]{64}$/.test(value.proof)) {
+        status.textContent = "Claude Desktop did not deliver the private review data.";
+        return;
+      }
+      review = value;
+      const title = typeof value.title === "string" ? value.title : "Review your team";
+      document.getElementById("review-title").textContent = title;
+      document.title = title;
+      proposal.textContent = value.message;
+      approve.disabled = revise.disabled = false;
+      status.textContent = "Waiting for your decision.";
+    }
+    if (message.method === "ui/resource-teardown") {
+      review = undefined;
+      approve.disabled = revise.disabled = true;
+      send({ id: message.id, result: {} });
+    }
+    if (message.method === "ping" && message.id !== undefined) {
+      send({ id: message.id, result: {} });
+    }
+  });
+
+  async function decide(event, decision) {
+    if (!event.isTrusted || !navigator.userActivation?.isActive || !review || approve.disabled) return;
+    const { proof, review_id } = review;
+    const feedback = changes.value.trim();
+    if (decision === "request_changes" && !feedback) return;
+    form.hidden = true;
+    approve.disabled = revise.disabled = true;
+    status.textContent = "Sending your decision…";
+    try {
+      const result = await request("tools/call", {
+        name: "record_rallysmith_decision", arguments: {
+          proof, review_id, decision,
+          ...(decision === "request_changes" ? { changes: feedback } : {})
+        }
+      });
+      if (result?.isError || !result?.content?.[0]?.text) throw new Error("decision_rejected");
+      if (review?.proof !== proof) return;
+      review = undefined;
+      status.textContent = result.content[0].text;
+    } catch (error) {
+      if (review?.proof === proof) approve.disabled = revise.disabled = false;
+      const code = /^host_rejected:(-?\d+)$/.exec(error.message);
+      status.textContent = error.message === "decision_rejected"
+        ? "Rallysmith did not record this decision. The review may have expired; reopen it in the manager chat."
+        : code
+        ? `Claude Desktop rejected the decision request (error ${code[1]}). The decision was not confirmed; you can retry or report this error.`
+        : error.message === "host_rejected"
+          ? "Claude Desktop rejected the decision request. The decision was not confirmed; you can retry or report this error."
+          : "Claude Desktop did not respond to the decision request. The decision was not confirmed; you can retry or report this error.";
+    }
+  }
+
+  approve.addEventListener("click", event => decide(event, "approve"));
+  revise.addEventListener("click", event => {
+    if (!event.isTrusted || !navigator.userActivation?.isActive || !review) return;
+    form.hidden = false;
+    changes.focus();
+  });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    decide(event, "request_changes");
+  });
+
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appInfo: { name: "Rallysmith setup", version: "0.1.0" },
+    appCapabilities: {}
+  }).then(() => {
+    send({ method: "ui/notifications/initialized", params: {} });
+    new ResizeObserver(() => {
+      send({ method: "ui/notifications/size-changed", params: {
+        height: document.body.scrollHeight, width: document.documentElement.clientWidth
+      } });
+    }).observe(document.body);
+  }).catch(() => {
+    status.textContent = "Claude Desktop could not initialize this card.";
+  });
+})();
+</script>
+</html>
