@@ -14,7 +14,7 @@
     "build:desktop": "cargo build --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --target-dir apps/server/target --config apps/server/.cargo/config.toml",
     "build:release": "npm run build:dashboard && node packaging/build-native.mjs",
     "test": "npm run test:npm && npm run test:review",
-    "test:npm": "node --test packaging/build-native.test.mjs packaging/prepare-native-resources.test.mjs packaging/release.test.mjs packages/npm-launcher/test/*.test.mjs",
+    "test:npm": "node --test packaging/build-native.test.mjs packaging/prepare-native-resources.test.mjs packaging/release.test.mjs packaging/publish-release.test.mjs packages/npm-launcher/test/*.test.mjs",
     "test:dashboard": "pnpm --dir apps/dashboard test",
     "test:native": "node packaging/run-native.mjs test --locked",
     "test:desktop": "cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --target-dir apps/server/target --config apps/server/.cargo/config.toml",

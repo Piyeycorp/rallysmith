@@ -1,0 +1,116 @@
+name: Publish Rallysmith
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rallysmith-release-${{ github.event_name }}
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: github.repository == 'Piyeycorp/rallysmith'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate release version and main ancestry
+        id: version
+        run: |
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          version=$(node -p "require('./packages/npm-launcher/package.json').version")
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::The launcher version must be stable (X.Y.Z)."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo "::error::The tag must match the launcher version (v$version)."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: candidate
+    uses: ./.github/workflows/verify.yml
+
+  check-artifacts:
+    needs: [candidate, verify]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.candidate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: rallysmith-npm-*
+          path: release-input
+      - name: Verify release tarballs without credentials
+        run: node packaging/publish-release.mjs check release-input release-assets "$VERSION"
+
+  npm:
+    needs: [candidate, check-artifacts]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.candidate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: rallysmith-npm-*
+          path: release-input
+      - name: Publish and verify native packages, then the launcher
+        run: node packaging/publish-release.mjs npm release-input release-assets "$VERSION"
+
+  github-release:
+    needs: [candidate, npm]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.candidate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: rallysmith-npm-*
+          path: release-input
+      - name: Verify release assets
+        run: node packaging/publish-release.mjs check release-input release-assets "$VERSION"
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash packaging/publish-github-release.sh "$VERSION" release-assets
