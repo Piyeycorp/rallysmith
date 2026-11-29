@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,8 +20,10 @@ export async function prepareRelease({ artifacts, out, version }) {
   for (const { runner, name, os } of packages) {
     const filename = name.replace(/^@/, '').replace('/', '-') + '-' + version + '.tgz';
     const source = path.join(artifacts, 'rallysmith-npm-' + runner, filename);
-    const pkg = JSON.parse(execFileSync('tar', ['-xOf', source, 'package/package.json'],
-      { encoding: 'utf8', maxBuffer: 1024 * 1024 }));
+    // GNU tar interprets Windows drive letters in archive filenames as remote hosts.
+    const bytes = await readFile(source);
+    const pkg = JSON.parse(execFileSync('tar', ['-xzOf', '-', 'package/package.json'],
+      { input: bytes, encoding: 'utf8', maxBuffer: 1024 * 1024 }));
     if (pkg.name !== name || pkg.version !== version) throw new Error('Expected ' + name + '@' + version + ' in ' + filename);
     if (os && (JSON.stringify(pkg.os) !== JSON.stringify([os]) || JSON.stringify(pkg.cpu) !== '["x64"]')) {
       throw new Error('Unexpected native platform in ' + filename);
@@ -31,8 +33,7 @@ export async function prepareRelease({ artifacts, out, version }) {
         if (pkg.optionalDependencies?.[target.name] !== version) throw new Error('Launcher must pin ' + target.name + '@' + version);
       }
     }
-    const bytes = await readFile(source);
-    await copyFile(source, path.join(out, filename));
+    await writeFile(path.join(out, filename), bytes);
     plan.push({ name, version, file: filename,
       integrity: 'sha512-' + createHash('sha512').update(bytes).digest('base64'),
       sha256: createHash('sha256').update(bytes).digest('hex') });

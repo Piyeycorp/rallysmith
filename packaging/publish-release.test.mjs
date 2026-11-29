@@ -23,7 +23,8 @@ async function fixtures(t, { linuxVersion = version, launcherDependencies = depe
     const assetDir = join(artifacts, 'rallysmith-npm-' + runner);
     await mkdir(assetDir, { recursive: true });
     const tarball = join(assetDir, name.replace('@', '').replace('/', '-') + '-' + version + '.tgz');
-    execFileSync('tar', ['-czf', tarball, '-C', path.dirname(folder), 'package']);
+    const bytes = execFileSync('tar', ['-czf', '-', 'package'], { cwd: path.dirname(folder) });
+    await writeFile(tarball, bytes);
   }
   await pack('windows-latest', nativeNames[0], { os: ['win32'], cpu: ['x64'] });
   await pack('ubuntu-latest', nativeNames[1], { version: linuxVersion, os: ['linux'], cpu: ['x64'] });
