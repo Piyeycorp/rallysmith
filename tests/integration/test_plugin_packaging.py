@@ -42,10 +42,22 @@ class PluginPackagingTests(unittest.TestCase):
         cls.bundle = Path(output) / "root"
         cls.distribution = Path(output) / "distribution"
 
-    def test_source_checkout_is_not_a_host_marketplace_or_plugin(self):
-        for relative in ('.agents/plugins/marketplace.json', '.codex-plugin/plugin.json',
-                         '.codex-plugin/mcp.json', '.claude-plugin/plugin.json',
-                         '.claude-plugin/mcp.json', '.claude-plugin/marketplace.json'):
+    def test_source_checkout_exposes_published_marketplaces_without_plugin_manifests(self):
+        codex = read_json(ROOT / ".agents/plugins/marketplace.json")
+        claude = read_json(ROOT / ".claude-plugin/marketplace.json")
+        pin = codex["plugins"][0]["source"]["version"]
+        self.assertRegex(pin, r"^\d+\.\d+\.\d+$")
+        self.assertEqual(claude["version"], pin)
+        self.assertEqual(claude["plugins"][0]["version"], pin)
+        for catalog in (codex, claude):
+            self.assertEqual(catalog["name"], "rallysmith")
+            self.assertEqual(len(catalog["plugins"]), 1)
+            entry = catalog["plugins"][0]
+            self.assertEqual(entry["name"], "rallysmith")
+            self.assertEqual(entry["source"], {"source": "npm", "package": "@piyeycorp/rallysmith-marketplace-win32-x64",
+                                               "version": pin, "registry": "https://registry.npmjs.org"})
+        for relative in ('.codex-plugin/plugin.json', '.codex-plugin/mcp.json',
+                         '.claude-plugin/plugin.json', '.claude-plugin/mcp.json'):
             with self.subTest(path=relative):
                 self.assertFalse((ROOT / relative).exists(), relative)
 
@@ -153,3 +165,4 @@ class PluginPackagingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

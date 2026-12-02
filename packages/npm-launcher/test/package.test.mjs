@@ -119,9 +119,8 @@ test('standalone npm archive retains its compatibility manifests while catalogs 
     assert.deepEqual(catalog.plugins[0].source, {
       source: 'npm', package: '@piyeycorp/rallysmith-marketplace-win32-x64', version: '0.1.8', registry: 'https://registry.npmjs.org',
     });
-    assert.ok(!names.includes(catalogPath), 'catalog belongs in the distribution artifact, not the plugin package');
+    assert.ok(!names.includes(catalogPath), 'catalog belongs in the source repository and distribution artifact');
     await assert.rejects(readFile(new URL(`../../../${manifestPath}`, import.meta.url)), { code: 'ENOENT' });
-    await assert.rejects(readFile(new URL(`../../../${catalogPath}`, import.meta.url)), { code: 'ENOENT' });
   }
   assert.ok(!names.some(name => name.startsWith('packages/plugin/')));
   assert.deepEqual(await readdir(staged.distributionDirectory), ['.agents', '.claude-plugin']);
@@ -180,3 +179,4 @@ test('npm rejects same-OS wrong-CPU package metadata from header fixtures', asyn
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /EBADPLATFORM|Unsupported platform/);
 });
+

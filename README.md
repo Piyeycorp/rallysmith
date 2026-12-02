@@ -4,6 +4,28 @@ Coordinate independent Codex and Claude chats in one project. Set up teams, shar
 
 ## Install
 
+### Marketplace plugin (Windows x64)
+
+**Codex**
+
+```sh
+codex plugin marketplace add Piyeycorp/rallysmith
+codex plugin add rallysmith@rallysmith
+```
+
+In Codex Desktop, you can also install **Rallysmith** from **Plugins** after adding the marketplace.
+
+**Claude Code**
+
+```sh
+claude plugin marketplace add Piyeycorp/rallysmith
+claude plugin install rallysmith@rallysmith
+```
+
+See the [installation guide](docs/distribution.md#host-plugin-installation) for switching from the previous marketplace and setting up the Claude Desktop review connector.
+
+### Standalone installer
+
 Requires Node.js 22 or newer. npm releases are available for Windows x64 and Linux x64 with glibc 2.34 or newer.
 
 ```sh

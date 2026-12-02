@@ -6,20 +6,23 @@ Install from npm with `npx -y rallysmith setup`. Public native packages are avai
 
 ## Host plugin installation
 
-For Codex, add the marketplace and install Rallysmith in the desktop app's Plugins Directory:
+For Codex, add the marketplace and install Rallysmith from the CLI or from **Plugins** in Codex Desktop:
 
 ```sh
-codex plugin marketplace add Piyeycorp/rallysmith-marketplace
+codex plugin marketplace add Piyeycorp/rallysmith
+codex plugin add rallysmith@rallysmith
 ```
 
 For Claude Code, use its plugin commands:
 
 ```sh
-claude plugin marketplace add Piyeycorp/rallysmith-marketplace
+claude plugin marketplace add Piyeycorp/rallysmith
 claude plugin install rallysmith@rallysmith
 ```
 
-The [public marketplace repository](https://github.com/Piyeycorp/rallysmith-marketplace) hosts the generated catalogs at `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json`. Both catalogs pin the version of `@piyeycorp/rallysmith-marketplace-win32-x64`. This marketplace package is for Windows x64. Use account setup on other supported targets.
+The repository serves the Codex catalog at `.agents/plugins/marketplace.json` and the Claude Code catalog at `.claude-plugin/marketplace.json`. Both pin the published `@piyeycorp/rallysmith-marketplace-win32-x64` package. Use account setup on other supported targets.
+
+If you added Rallysmith from the previous marketplace repository, remove the `rallysmith` marketplace in your host's plugin manager, then re-add and install it with the commands above.
 
 The marketplace package includes both host manifests, the five skills, and the server and dashboard executables. The host starts the bundled server directly from the installed plugin. Codex starts the server from the plugin directory, so Rallysmith verifies the current chat's checkout from the header of its local Codex session record before handling project tools. If that record is missing or ambiguous, Rallysmith reports `workspace_unverified`. Claude Code resolves its installed executable using `CLAUDE_PLUGIN_ROOT` and uses the host-supplied working directory for the checkout. See the official [Codex plugin guide](https://developers.openai.com/plugins/build/plugins) and [Claude marketplace reference](https://code.claude.com/docs/en/plugins/marketplace-reference).
 
@@ -83,7 +86,7 @@ The package builder stages a root package under `OUTPUT/root`, a native package 
 
 The Windows x64 build also stages `OUTPUT/marketplace-win32-x64`, with the verified executables under `runtime/`. Its result includes `marketplaceDirectory` and `marketplaceTarball`. It also emits `OUTPUT/rallysmith-review-VERSION-win32-x64.mcpb` from the same verified server bytes, with `claudeReviewBundle` and `claudeReviewSha256` in the result. The extension includes the logo, license and notices. Validate and smoke-test the marketplace tarball and the separate Desktop extension independently of standalone npm.
 
-Host definitions are source templates under `packages/plugin/`, using neutral filenames. No marketplace or plugin definition lives at a discoverable source-root host path. `prepare-npm.mjs` generates version-aligned `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json`, `.claude-plugin/plugin.json` and `.claude-plugin/mcp.json` only inside the staged npm root. Templates and catalogs are excluded from the npm tarball. Always pack/publish the staged `OUTPUT/root` candidate or its generated tarball; running `npm pack` directly in the source checkout does not generate the plugin files.
+Host definitions are source templates under `packages/plugin/`, using neutral filenames. The source-root catalogs point to the published npm package. The plugin manifests and MCP configurations live in the staged packages. `prepare-npm.mjs` generates version-aligned `.codex-plugin/plugin.json`, `.codex-plugin/mcp.json`, `.claude-plugin/plugin.json` and `.claude-plugin/mcp.json` only inside the staged npm root. Templates and catalogs are excluded from the npm tarball. Always pack/publish the staged `OUTPUT/root` candidate or its generated tarball; running `npm pack` directly in the source checkout does not generate the plugin files.
 
 You can prepare the standalone root package and preview the catalogs without a native executable. To validate the Claude marketplace plugin, build the Windows x64 marketplace package first:
 
@@ -93,7 +96,7 @@ claude plugin validate /absolute/output/marketplace-win32-x64/.claude-plugin/plu
 claude plugin validate /absolute/output/distribution/.claude-plugin/marketplace.json --strict
 ```
 
-Publish the qualified Windows x64 marketplace tarball before publishing the matching `OUTPUT/distribution` catalogs. Direct npm setup uses the standalone launcher and native platform packages.
+Publish the qualified Windows x64 marketplace tarball before copying the matching `OUTPUT/distribution` catalogs to `.agents/plugins/marketplace.json` and `.claude-plugin/marketplace.json` on `main`. Direct npm setup uses the standalone launcher and native platform packages.
 
 To test without a public registry, install both generated tarballs together in a disposable prefix:
 
