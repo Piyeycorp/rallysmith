@@ -1,6 +1,6 @@
 {
   "name": "rallysmith",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Rallysmith local team coordination for independent agent chats.",
   "owner": {
     "name": "Piyeycorp",
@@ -12,10 +12,10 @@
       "source": {
         "source": "npm",
         "package": "@piyeycorp/rallysmith-marketplace-win32-x64",
-        "version": "0.1.8",
+        "version": "0.1.9",
         "registry": "https://registry.npmjs.org"
       },
-      "version": "0.1.8",
+      "version": "0.1.9",
       "description": "Coordinate independent agent chats through a local mailbox."
     }
   ]

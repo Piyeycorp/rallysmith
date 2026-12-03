@@ -9,7 +9,7 @@
       "source": {
         "source": "npm",
         "package": "@piyeycorp/rallysmith-marketplace-win32-x64",
-        "version": "0.1.8",
+        "version": "0.1.9",
         "registry": "https://registry.npmjs.org"
       },
       "policy": {
