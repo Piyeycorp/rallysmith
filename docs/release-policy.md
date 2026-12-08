@@ -31,3 +31,16 @@ Native setup rolls back detected in-process write failures and preserves detecte
 - Validate the exact distributable artifact, not only a development executable.
 
 Rallysmith uses the trusted operating-system account boundary. Same-user malicious process isolation and encryption at rest are not implemented. Public publication, service installation and adoption in another project are separate operator actions.
+
+## Tagged npm and GitHub releases
+
+The publish workflow builds and checks the exact tagged commit through the four native CI jobs. It publishes only the current public npm targets, Windows x64 and Linux x64, and the launcher. A green macOS job does not add macOS to the public release. It does not publish the Windows marketplace plugin, its catalogs, or the Claude review bundle.
+
+One-time setup (repository and npm maintainers):
+
+1. Protect `main` and the `v*` tags so only authorized maintainers can create release tags and tags cannot be moved or deleted. Create the GitHub environment `npm-release` and restrict deployment to release tags; require a reviewer there if an additional approval is desired.
+2. On npm, configure a [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) for each of `rallysmith`, `@piyeycorp/rallysmith-win32-x64` and `@piyeycorp/rallysmith-linux-x64`: owner `Piyeycorp`, repository `rallysmith`, workflow filename `release.yml`, environment `npm-release`, and allow publishing. An unpublished package must first be established through npm. Do not add an npm token to the workflow.
+
+To rehearse, run **Publish Rallysmith** manually from `main`. It runs the same verification and checks the same tarballs without publishing or using npm credentials. To release, bump all package and runtime version pins together, qualify the candidate for the advertised targets, merge the reviewed change to `main`, then push an exact `vX.Y.Z` tag for that commit. Pushing a matching tag requests public publication. Do not reuse an npm version for changed bytes.
+
+The workflow publishes the exact tested platform tarballs first and the launcher last. After confirming npm registry integrity, it attaches the same tarballs and SHA-256 sums to a GitHub Release. Run one release tag at a time. If publication stops partway through, use **Re-run failed jobs** on that Actions run to reuse the existing artifacts. It checks existing packages/assets by digest without overwriting them; a digest conflict requires maintainers to investigate. Do not move the tag or retry from a different build.
